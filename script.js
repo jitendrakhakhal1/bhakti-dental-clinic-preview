@@ -78,8 +78,8 @@
     });
   });
 
-  // 5. Clinic gallery lightbox with keyboard & mobile swipe support
-  var galleryItems = Array.prototype.slice.call(document.querySelectorAll("#clinic-gallery .gallery-item"));
+  // 5. Gallery lightbox (supports both Clinical Work & Clinic Infrastructure grids)
+  var galleryContainers = Array.prototype.slice.call(document.querySelectorAll("#work-gallery, #clinic-gallery"));
   var lightbox = document.getElementById("gallery-lightbox");
   var lightboxImg = document.getElementById("lightbox-img");
   var lightboxCaption = document.getElementById("lightbox-caption");
@@ -89,32 +89,23 @@
   var lightboxNext = document.getElementById("lightbox-next");
   var lightboxStage = document.getElementById("lightbox-stage");
 
+  var activePhotos = [];
   var activeIndex = 0;
   var lastFocusedEl = null;
 
-  var photos = galleryItems.map(function (item) {
-    var img = item.querySelector("img");
-    var titleEl = item.querySelector(".gallery-caption-title");
-    var subEl = item.querySelector(".gallery-caption-sub");
-    return {
-      src: img ? img.getAttribute("src") : "",
-      alt: img ? img.getAttribute("alt") : "",
-      caption: (titleEl ? titleEl.textContent : "") + (subEl ? " — " + subEl.textContent : "")
-    };
-  });
-
   var renderSlide = function (index) {
-    if (!photos.length || !lightboxImg) return;
-    activeIndex = (index + photos.length) % photos.length;
-    var photo = photos[activeIndex];
+    if (!activePhotos.length || !lightboxImg) return;
+    activeIndex = (index + activePhotos.length) % activePhotos.length;
+    var photo = activePhotos[activeIndex];
     lightboxImg.src = photo.src;
     lightboxImg.alt = photo.alt;
     if (lightboxCaption) lightboxCaption.textContent = photo.caption;
-    if (lightboxCounter) lightboxCounter.textContent = (activeIndex + 1) + " / " + photos.length;
+    if (lightboxCounter) lightboxCounter.textContent = (activeIndex + 1) + " / " + activePhotos.length;
   };
 
-  var openLightbox = function (index) {
-    if (!lightbox) return;
+  var openLightbox = function (photos, index) {
+    if (!lightbox || !photos.length) return;
+    activePhotos = photos;
     lastFocusedEl = document.activeElement;
     renderSlide(index);
     lightbox.hidden = false;
@@ -133,10 +124,24 @@
     }
   };
 
-  if (lightbox && galleryItems.length) {
-    galleryItems.forEach(function (item, idx) {
-      item.addEventListener("click", function () {
-        openLightbox(idx);
+  if (lightbox && galleryContainers.length) {
+    galleryContainers.forEach(function (container) {
+      var items = Array.prototype.slice.call(container.querySelectorAll(".gallery-item"));
+      var photos = items.map(function (item) {
+        var img = item.querySelector("img");
+        var titleEl = item.querySelector(".gallery-caption-title");
+        var subEl = item.querySelector(".gallery-caption-sub");
+        return {
+          src: img ? img.getAttribute("src") : "",
+          alt: img ? img.getAttribute("alt") : "",
+          caption: (titleEl ? titleEl.textContent : "") + (subEl ? " — " + subEl.textContent : "")
+        };
+      });
+
+      items.forEach(function (item, idx) {
+        item.addEventListener("click", function () {
+          openLightbox(photos, idx);
+        });
       });
     });
 
