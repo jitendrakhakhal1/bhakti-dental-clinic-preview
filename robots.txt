@@ -1,0 +1,4 @@
+# Review / Staging Deployment Policy (noindex)
+# Replace with production-seo/robots.txt when deploying to the final live domain.
+User-agent: *
+Disallow: /

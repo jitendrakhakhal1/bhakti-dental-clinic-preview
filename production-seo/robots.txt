@@ -1,0 +1,5 @@
+# Production robots.txt — replace https://bhaktidentalclinic.example with final domain
+User-agent: *
+Allow: /
+
+Sitemap: https://bhaktidentalclinic.example/sitemap.xml
